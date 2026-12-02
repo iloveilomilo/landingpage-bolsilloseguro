@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bolsillo Seguro — Control de finanzas personales en una app instalable</title>
+<meta name="description" content="Registra gastos en segundos, escanea tickets con IA, define presupuestos con alertas, metas de ahorro y deudas. Bolsillo Seguro es una PWA instalable con notificaciones push y tema oscuro." />
+<meta name="theme-color" content="#4E8EA2" />
+<link rel="canonical" href="https://bolsillo-seguro.onrender.com/" />
+
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="es_MX" />
+<meta property="og:site_name" content="Bolsillo Seguro" />
+<meta property="og:title" content="Bolsillo Seguro — Tus finanzas, en orden. Tu bolsillo, seguro." />
+<meta property="og:description" content="PWA instalable para controlar ingresos, gastos, presupuestos, metas de ahorro y deudas. Registro rápido por texto o voz, escaneo de tickets con IA y notificaciones push." />
+<meta property="og:url" content="https://bolsillo-seguro.onrender.com/" />
+<meta property="og:image" content="https://bolsillo-seguro.onrender.com/assets/img/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Bolsillo Seguro — Tus finanzas, en orden" />
+<meta name="twitter:description" content="Registra gastos con «180 uber ayer», escanea tickets con IA y controla presupuestos, metas y deudas en una sola app." />
+<meta name="twitter:image" content="https://bolsillo-seguro.onrender.com/assets/img/og-image.png" />
+
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/css/styles.css" />
+<script>
+  /* Aplica el tema guardado antes del primer pintado (evita el destello blanco) */
+  (function () {
+    try {
+      var saved = localStorage.getItem("bs-landing-theme");
+      if (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        saved = "dark";
+      }
+      if (saved === "dark" || saved === "light") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    } catch (e) { /* sin almacenamiento: se usa el tema por omisión */ }
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+<!-- Sprite de iconos -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4.5 13.2h5.2L10 22l9-12h-5.4z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M9.4 4 8 6.2H5a3 3 0 0 0-3 3v8.6a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V9.2a3 3 0 0 0-3-3h-3L14.6 4Zm2.6 4.6a5 5 0 1 1 0 10 5 5 0 0 1 0-10m0 2.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3.2 3.2 0 0 1 3.2 3.2v6.1a3.2 3.2 0 0 1-6.4 0V5.2A3.2 3.2 0 0 1 12 2M5.6 10.6h1.8a4.6 4.6 0 0 0 9.2 0h1.8a6.4 6.4 0 0 1-5.5 6.3V21h3v1.8H8.1V21h3v-4.1a6.4 6.4 0 0 1-5.5-6.3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 5h16v2.2H4zm0 5.9h16v2.2H4zm0 5.9h10.5V19H4z"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M11 2.2 21.4 12a1.9 1.9 0 0 1 0 2.7l-6.7 6.7a1.9 1.9 0 0 1-2.7 0L2.2 11.6V2.2Zm3.1 4.4a1.9 1.9 0 1 0 2.7 2.7 1.9 1.9 0 0 0-2.7-2.7"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 5h12.5A2.5 2.5 0 0 1 19 7.5V9h-4.2a3.2 3.2 0 0 0 0 6.4H19v1.1A2.5 2.5 0 0 1 16.5 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2m0 2v10h12.5v-.4h-2.7a1.9 1.9 0 0 1 0-3.8h2.7v-3H4Zm11.9 6.8h2.9a2.3 2.3 0 0 1 0 4.6h-2.9a2.3 2.3 0 0 1 0-4.6Z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16m0 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9m0 2.3a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4"/></symbol>
+  <symbol id="i-debt" viewBox="0 0 24 24"><path d="M12 2a9 9 0 0 1 9 9h-2.2A6.8 6.8 0 1 0 12 17.8V20a9 9 0 0 1 0-18m0 3.4a5.6 5.6 0 0 1 5.6 5.6h-2.2A3.4 3.4 0 1 0 12 14.4v2.2a5.6 5.6 0 0 1 0-11.2M11 8h2v8h-2z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 2a6.4 6.4 0 0 1 6.4 6.4v3.5l1.8 3.2a1.4 1.4 0 0 1-1.2 2.1H5a1.4 1.4 0 0 1-1.2-2.1l1.8-3.2V8.4A6.4 6.4 0 0 1 12 2m0 18.2a2.7 2.7 0 0 1-2.6-2h5.2a2.7 2.7 0 0 1-2.6 2"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M6.2 18.8A4.2 4.2 0 0 1 5.4 10.5a6.6 6.6 0 0 1 12.4-1.3 4.6 4.6 0 0 1-1 9.6H6.2Z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.2 20.4 6v6c0 4.7-3.2 8.4-8.4 9.8C6.8 20.4 3.6 16.7 3.6 12V6Zm0 2.4L5.8 7.5V12c0 3.7 2.3 6.6 6.2 7.7 3.9-1.1 6.2-4 6.2-7.7V7.5Zm3.7 4.1-4.4 4.4-2.3-2.3 1.4-1.4 0.9 0.9 3-3z"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><path d="M11 3h2v8.2l3-3 1.4 1.5L12 15.1 6.6 9.7 8 8.2l3 3zM4 17h16v2H4z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m9.6 16.2-3.9-3.9 1.5-1.5 2.4 2.4 6.3-6.3 1.5 1.5z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M13.2 4.6 20.6 12l-7.4 7.4-1.5-1.5 4.8-4.8H3.4v-2.2h13.1l-4.8-4.8z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M14.5 2.4a9.6 9.6 0 1 0 7.1 13.2A7.7 7.7 0 0 1 14.5 2.4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 6.4a5.6 5.6 0 1 1 0 11.2 5.6 5.6 0 0 1 0-11.2M12 1.5l1.6 2.7h-3.2zm0 21-1.6-2.7h3.2zM1.5 12l2.7-1.6v3.2zm21 0-2.7 1.6v-3.2zM4.6 4.6l3 1.1-2 2zm14.8 14.8-3-1.1 2-2zM19.4 4.6l-1.1 3-2-2zM4.6 19.4l1.1-3 2 2z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18v2.2H3zm0 5h18v2.2H3zm0 5h18v2.2H3z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2.5l2 5.6 5.6 2-5.6 2-2 5.6-2-5.6-5.6-2 5.6-2zM19 15l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M12 2.4a4.6 4.6 0 0 1 4.6 4.6v2.2h1.2a2 2 0 0 1 2 2v8.4a2 2 0 0 1-2 2H6.2a2 2 0 0 1-2-2v-8.4a2 2 0 0 1 2-2h1.2V7A4.6 4.6 0 0 1 12 2.4m0 2.2A2.4 2.4 0 0 0 9.6 7v2.2h4.8V7A2.4 2.4 0 0 0 12 4.6m0 7.6a1.7 1.7 0 0 1 .9 3.1v1.9h-1.8v-1.9A1.7 1.7 0 0 1 12 12.2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4h2v14h14v2zm4-2V9h2.6v9zm4.2 0V6h2.6v12zm4.2 0v-5.5h2.6V18z"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.6 6.4 1.6 1.6L5 12l5.2 4-1.6 1.6L2.4 12zm6.8 0L21.6 12l-6.2 6-1.6-1.6L18.4 12l-4.6-4z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m0 2.2c-1.4 1-2.4 2.6-2.8 4.5h5.6c-.4-1.9-1.4-3.5-2.8-4.5M7 8.7c.3-1.6 1-3 1.9-4.1A8 8 0 0 0 4.6 8.7zm10 0h2.4a8 8 0 0 0-4.3-4.1c.9 1.1 1.6 2.5 1.9 4.1M4.2 10.9a8.1 8.1 0 0 0 0 2.2h2.6a20 20 0 0 1 0-2.2zm4.8 0a18 18 0 0 0 0 2.2h6a18 18 0 0 0 0-2.2zm8.2 0a20 20 0 0 1 0 2.2h2.6a8.1 8.1 0 0 0 0-2.2zM7 15.3a8 8 0 0 0 4.3 4.1A9.7 9.7 0 0 1 9.4 15.3zm5.1 0a9.7 9.7 0 0 1-1.9 4.1 8 8 0 0 0 4.3-4.1zm4.9 0c-.3 1.6-1 3-1.9 4.1a8 8 0 0 0 4.3-4.1z"/></symbol>
+</svg>
+
+<!-- ============ Header ============ -->
+<header class="site-header" id="top">
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="Bolsillo Seguro, inicio">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><use href="#i-wallet"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong>Bolsillo Seguro</strong>
+        <small>Finanzas en control</small>
+      </span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Navegación principal">
+      <ul class="nav-list">
+        <li><a href="#funciones">Funciones</a></li>
+        <li><a href="#registro">Registro rápido</a></li>
+        <li><a href="#presupuestos">Presupuestos</a></li>
+        <li><a href="#pwa">PWA y offline</a></li>
+        <li><a href="#seguridad">Seguridad</a></li>
+        <li><a href="#faq">Preguntas</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Cambiar a tema oscuro" aria-pressed="false">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm header-cta" href="https://http--bolsillo-seguro--z287xwkqhhn5.code.run" target="_blank" rel="noopener">
+        Abrir la app
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </a>
+      <button class="nav-toggle" type="button" id="nav-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav">
+        <svg class="icon-open" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ Hero ============ -->
+<main id="contenido">
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        PWA instalable · Sin tiendas de apps
+      </p>
+      <h1>Tus finanzas, en orden.<br /><span class="grad-text">Tu bolsillo, seguro.</span></h1>
+      <p class="lead">
+        Bolsillo Seguro reúne tus ingresos, gastos, presupuestos, metas de ahorro y deudas
+        en una sola aplicación. Escribe <strong>«180 uber ayer»</strong>, dicta el movimiento o
+        escanea el ticket: la app interpreta el monto, la fecha y la categoría por ti.
+      </p>
+
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="https://http--bolsillo-seguro--z287xwkqhhn5.code.run" target="_blank" rel="noopener">
+          Abrir Bolsillo Seguro
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </a>
+        <a class="btn btn-ghost btn-lg" href="#funciones">
+          Ver funciones
+        </a>
+      </div>
+
+      <ul class="hero-trust">
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Verificación por correo</li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Modo claro y oscuro</li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Android, iPhone y escritorio</li>
+      </ul>
+
+      <dl class="hero-stats">
+        <div>
+          <dt>Vistas de negocio</dt>
+          <dd>9</dd>
+        </div>
+        <div>
+          <dt>Módulos de API</dt>
+          <dd>11</dd>
+        </div>
+        <div>
+          <dt>Pruebas automatizadas</dt>
+          <dd>+70</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="phone">
+        <div class="phone-bar">
+          <span class="phone-brand">
+            <span class="phone-logo"><svg viewBox="0 0 24 24"><use href="#i-wallet"/></svg></span>
+            Bolsillo Seguro
+          </span>
+          <span class="phone-bar-icons"><i></i><i></i><i></i></span>
+        </div>
+        <div class="phone-screen">
+          <p class="m-greet"><strong>¡Hola, Cortés!</strong> ¿Cómo va tu bolsillo hoy?</p>
+
+          <div class="m-quicklog">
+            <span class="m-label"><svg viewBox="0 0 24 24"><use href="#i-sparkle"/></svg> Registro rápido</span>
+            <div class="m-input">
+              <span>180 uber ayer</span>
+              <b class="m-save">Guardar</b>
+            </div>
+            <div class="m-chips">
+              <span class="m-chip">Gasto</span>
+              <span class="m-chip">$180.00</span>
+              <span class="m-chip">30 nov</span>
+              <span class="m-chip m-chip--cat">Transporte</span>
+            </div>
+          </div>
+
+          <div class="m-kpis">
+            <div class="m-kpi">
+              <span>Ingresos del mes</span>
+              <strong>$7,200.00</strong>
+              <em class="up">+2.4%</em>
+            </div>
+            <div class="m-kpi">
+              <span>Gastos del mes</span>
+              <strong>$5,290.24</strong>
+              <em class="down">-5.4%</em>
+            </div>
+          </div>
+
+          <div class="m-donut">
+            <div class="donut"></div>
+            <ul class="m-legend">
+              <li><i style="--c:#B388EB"></i> Antojos</li>
+              <li><i style="--c:#49769F"></i> Deuda</li>
+              <li><i style="--c:#2A9D8F"></i> Gasolina</li>
+              <li><i style="--c:#E63946"></i> Salud</li>
+            </ul>
+          </div>
+
+          <div class="m-goals">
+            <div class="m-goal">
+              <p>Fiesta de Cumpleaños <span>93%</span></p>
+              <div class="bar"><i style="width:93%"></i></div>
+            </div>
+            <div class="m-goal">
+              <p>Carlosfest <span>40%</span></p>
+              <div class="bar"><i style="width:40%"></i></div>
+            </div>
+          </div>
+
+          <nav class="m-nav">
+            <svg viewBox="0 0 24 24" class="is-active"><use href="#i-grid"/></svg>
+            <svg viewBox="0 0 24 24"><use href="#i-list"/></svg>
+            <svg viewBox="0 0 24 24"><use href="#i-tag"/></svg>
+            <svg viewBox="0 0 24 24"><use href="#i-wallet"/></svg>
+            <svg viewBox="0 0 24 24"><use href="#i-target"/></svg>
+            <svg viewBox="0 0 24 24"><use href="#i-debt"/></svg>
+          </nav>
+        </div>
+      </div>
+
+      <div class="hero-chips">
+        <div class="float-card float-a">
+          <span class="fc-icon fc-icon--warn"><svg viewBox="0 0 24 24"><use href="#i-bell"/></svg></span>
+          <div>
+            <strong>Antojos al 82%</strong>
+            <small>De $1,500.00 · alerta al 80%</small>
+          </div>
+        </div>
+
+        <div class="float-card float-b">
+          <span class="fc-icon fc-icon--gold"><svg viewBox="0 0 24 24"><use href="#i-sparkle"/></svg></span>
+          <div>
+            <strong>Ticket leído con IA</strong>
+            <small>Monto, fecha y categoría precargados</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Franja de capacidades ============ -->
+<section class="strip" aria-label="Capacidades principales">
+  <div class="container strip-inner">
+    <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-install"/></svg> Instalable</span>
+    <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt"/></svg> Registro rápido</span>
+    <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-camera"/></svg> Escaneo con IA</span>
+    <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bell"/></svg> Web Push</span>
+    <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg> Modo oscuro</span>
+    <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg> Exporta CSV</span>
+  </div>
+</section>
+
+<!-- ============ Funciones ============ -->
+<section class="section" id="funciones">
+  <div class="container">
+    <header class="section-head reveal">
+      <p class="kicker">Funciones</p>
+      <h2>Todo tu dinero en una sola vista</h2>
+      <p class="section-sub">
+        Nueve vistas de negocio conectadas al mismo modelo de datos: lo que registras hoy
+        aparece en el dashboard, en los presupuestos y en tus metas sin capturar nada dos veces.
+      </p>
+    </header>
+
+    <div class="grid grid-3">
+      <article class="card reveal">
+        <span class="card-icon"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg></span>
+        <h3>Dashboard del mes</h3>
+        <p>Ingresos, gastos, ahorro neto y deuda restante con la variación respecto al mes anterior. Comparativa de seis meses y gasto por categoría calculados en el servidor.</p>
+      </article>
+
+      <article class="card reveal">
+        <span class="card-icon"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg></span>
+        <h3>Registro rápido</h3>
+        <p>Escribe «180 uber ayer» y la app propone tipo, monto, fecha y categoría. Aprende tus palabras clave para acertar cada vez más.</p>
+      </article>
+
+      <article class="card reveal">
+        <span class="card-icon"><svg viewBox="0 0 24 24"><use href="#i-camera"/></svg></span>
+        <h3>Escaneo de tickets</h3>
+        <p>Fotografía el ticket con la cámara y recibe el movimiento precargado. La lectura con IA se puede desactivar para usar OCR en el propio dispositivo.</p>
+      </article>
+
+      <article class="card reveal">
+        <span class="card-icon"><svg viewBox="0 0 24 24"><use href="#i-mic"/></svg></span>
+        <h3>Dictado por voz</h3>
+        <p>Registra el gasto hablando en español mientras caminas. Si el navegador no soporta reconocimiento de voz, el botón se oculta y el registro por texto sigue igual.</p>
+      </article>
+
+      <article class="card reveal">
+        <span class="card-icon"><svg viewBox="0 0 24 24"><use href="#i-list"/></svg></span>
+        <h3>Transacciones y CSV</h3>
+        <p>Filtra por tipo, categoría, fechas y montos; pagina entre cientos de movimientos, marca recurrentes y exporta el filtro actual a CSV.</p>
+      </article>
+
+      <article class="card reveal">
+        <span class="card-icon"><svg viewBox="0 0 24 24"><use href="#i-tag"/></svg></span>
+        <h3>Categorías propias</h3>
+        <p>Gastos e ingresos por separado, con 12 colores, palabras clave y un interruptor para ocultarlas sin borrarlas ni perder su historial.</p>
+      </article>
+
+      <article class="card reveal">
+        <span class="card-icon"><svg viewBox="0 0 24 24"><use href="#i-wallet"/></svg></span>
+        <h3>Presupuestos con alerta</h3>
+        <p>Límite por categoría, periodo mensual, semanal o rango de fechas y umbral configurable: te avisa antes de agotarlo, no después.</p>
+      </article>
+
+      <article class="card reveal">
+        <span class="card-icon"><svg viewBox="0 0 24 24"><use href="#i-target"/></svg></span>
+        <h3>Metas de ahorro</h3>
+        <p>Metas activas, completadas o pausadas; abona depósitos, sigue el progreso en porcentaje y celebra cuando llegas al objetivo.</p>
+      </article>
+
+      <article class="card reveal">
+        <span class="card-icon"><svg viewBox="0 0 24 24"><use href="#i-debt"/></svg></span>
+        <h3>Deudas y préstamos</h3>
+        <p>Saldo restante, pago mensual, próximo vencimiento y una estimación de liquidación que el servidor recalcula con cada abono.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Showcase 1: registro rápido ============ -->
+<section class="section section-tint" id="registro">
+  <div class="container feature-row">
+    <div class="feature-copy reveal">
+      <p class="kicker">Registro rápido</p>
+      <h2>Un gasto registrado en menos de diez segundos</h2>
+      <p class="section-sub">
+        Capturar cada movimiento a mano es lo que hace que la gente abandone su hoja de cálculo
+        en la segunda semana. Aquí escribes o dictas una frase normal y la app hace el trabajo.
+      </p>
+      <ul class="check-list">
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Lenguaje natural:</strong> «389 internet ayer» se convierte en un gasto de $389.00 con fecha de ayer y categoría detectada.</span></li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Dictado con el micrófono:</strong> reconocimiento de voz en español con resultados intermedios; si no está disponible, el botón se oculta.</span></li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Tickets con cámara:</strong> la IA propone monto, fecha, comercio y categoría. Tú confirmas y editas antes de guardar.</span></li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Aprende de ti:</strong> las palabras clave de tus categorías y tus correcciones alimentan el clasificador del registro rápido.</span></li>
+      </ul>
+    </div>
+
+    <div class="feature-visual reveal" aria-hidden="true">
+      <div class="panel panel-quicklog">
+        <p class="panel-label"><svg viewBox="0 0 24 24"><use href="#i-sparkle"/></svg> Registro rápido</p>
+        <p class="panel-hint">Escribe o dicta el movimiento y lo interpretamos. Ej. «180 uber ayer».</p>
+        <div class="ql-input">
+          <span>389 internet ayer</span>
+          <button class="ql-mic" type="button" tabindex="-1"><svg viewBox="0 0 24 24"><use href="#i-mic"/></svg></button>
+          <span class="ql-save">Guardar</span>
+        </div>
+        <div class="ql-chips">
+          <span class="chip"><b>Tipo</b> Gasto</span>
+          <span class="chip"><b>Monto</b> $389.00</span>
+          <span class="chip"><b>Fecha</b> 30 nov 2026</span>
+          <span class="chip chip--accent"><b>Categoría</b> Internet</span>
+        </div>
+      </div>
+
+      <div class="panel panel-ticket">
+        <header class="panel-head">
+          <span class="panel-label panel-label--dark"><svg viewBox="0 0 24 24"><use href="#i-camera"/></svg> Escanear ticket</span>
+          <span class="badge badge-ai">Leído con IA</span>
+        </header>
+        <div class="ticket-preview">
+          <span class="ticket-line long"></span>
+          <span class="ticket-line"></span>
+          <span class="ticket-line short"></span>
+          <span class="ticket-total">Total $180.00</span>
+        </div>
+        <ul class="ticket-fields">
+          <li><span>Monto</span><b>180.00</b></li>
+          <li><span>Fecha</span><b>02 ene 2026</b></li>
+          <li><span>Categoría</span><b>Ropa</b></li>
+          <li><span>Descripción</span><b>EMPRESA DE DEMOSTRACIÓN</b></li>
+        </ul>
+        <p class="panel-note">Datos leídos de tu ticket. Revísalos antes de guardar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Showcase 2: presupuestos ============ -->
+<section class="section" id="presupuestos">
+  <div class="container feature-row feature-row--reverse">
+    <div class="feature-copy reveal">
+      <p class="kicker">Presupuestos</p>
+      <h2>Avisa antes de pasarte, no cuando ya no hay nada</h2>
+      <p class="section-sub">
+        Cada presupuesto tiene un límite, un periodo y un umbral. Cuando el gasto de la categoría
+        cruza ese umbral, la app lo pone en tu cara: alerta en el dashboard, aviso interno y,
+        si lo activas, notificación del sistema.
+      </p>
+      <ul class="check-list">
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Umbral ajustable:</strong> 80 % por omisión, con deslizador, para que el aviso llegue con margen real.</span></li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Periodo a tu medida:</strong> mensual, semanal o un rango de fechas propio.</span></li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Sin duplicados:</strong> solo aparecen las categorías de gasto activas que aún no tienen presupuesto.</span></li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Estado claro:</strong> porcentaje consumido, días restantes y marca de «fecha límite superada».</span></li>
+      </ul>
+    </div>
+
+    <div class="feature-visual reveal" aria-hidden="true">
+      <div class="panel panel-budget">
+        <header class="panel-head">
+          <span class="panel-label panel-label--dark"><svg viewBox="0 0 24 24"><use href="#i-wallet"/></svg> Presupuestos</span>
+          <span class="badge badge-ok">Noviembre 2026</span>
+        </header>
+
+        <div class="budget-card">
+          <div class="budget-top">
+            <span class="budget-cat" style="--c:#B388EB">Antojos</span>
+            <span class="budget-pct">82%</span>
+          </div>
+          <div class="bar bar-lg"><i style="width:82%;--c:#B388EB"></i></div>
+          <p class="budget-meta">$1,230.00 de $1,500.00 · <b class="text-warn">Alerta al 80%</b></p>
+        </div>
+
+        <div class="budget-card">
+          <div class="budget-top">
+            <span class="budget-cat" style="--c:#4E8EA2">Ropa</span>
+            <span class="budget-pct">59%</span>
+          </div>
+          <div class="bar bar-lg"><i style="width:59%;--c:#4E8EA2"></i></div>
+          <p class="budget-meta">$1,888.00 de $3,200.00 · quedan 9 días</p>
+        </div>
+
+        <div class="budget-card budget-card--done">
+          <div class="budget-top">
+            <span class="budget-cat" style="--c:#D4AF37">Fiesta / Diversión</span>
+            <span class="budget-pct">100%</span>
+          </div>
+          <div class="bar bar-lg"><i style="width:100%;--c:#D4AF37"></i></div>
+          <p class="budget-meta">Finalizado · fecha límite superada</p>
+        </div>
+      </div>
+
+      <div class="toast">
+        <span class="toast-icon"><svg viewBox="0 0 24 24"><use href="#i-bell"/></svg></span>
+        <div>
+          <strong>Antojos: 82 % de tu presupuesto</strong>
+          <small>Te quedan $270.00 para el resto del mes</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Showcase 3: metas y deudas ============ -->
+<section class="section section-tint" id="metas">
+  <div class="container feature-row">
+    <div class="feature-copy reveal">
+      <p class="kicker">Metas y deudas</p>
+      <h2>Lo que quieres ahorrar y lo que debes, en la misma foto</h2>
+      <p class="section-sub">
+        Las apps contables muestran el pasado. Bolsillo Seguro junta el ahorro que persigues y
+        la deuda que arrastras para que sepas cuánto puedes realmente apartar este mes.
+      </p>
+      <ul class="check-list">
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Metas con depósitos:</strong> activas, completadas o pausadas, con barra de progreso y fecha límite opcional.</span></li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Deudas transparentes:</strong> pagado, saldo restante, monto original, pago mensual y próximo vencimiento.</span></li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Liquidación estimada:</strong> el servidor calcula cuándo terminarás de pagar con tu abono actual.</span></li>
+        <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Recordatorios:</strong> aviso días antes del vencimiento y resumen semanal de gastos, a la hora que elijas.</span></li>
+      </ul>
+    </div>
+
+    <div class="feature-visual reveal" aria-hidden="true">
+      <div class="panel panel-goals">
+        <header class="panel-head">
+          <span class="panel-label panel-label--dark"><svg viewBox="0 0 24 24"><use href="#i-target"/></svg> Tus metas</span>
+          <span class="badge badge-ok">Activas (2)</span>
+        </header>
+        <div class="goal-row">
+          <p>Fiesta de Cumpleaños <span>93%</span></p>
+          <div class="bar bar-lg"><i style="width:93%;--c:#4E8EA2"></i></div>
+          <small>$4,625.00 · Objetivo: $5,000.00</small>
+        </div>
+        <div class="goal-row">
+          <p>Carlosfest <span>40%</span></p>
+          <div class="bar bar-lg"><i style="width:40%;--c:#2A9D8F"></i></div>
+          <small>$1,600.00 · Objetivo: $4,000.00</small>
+        </div>
+      </div>
+
+      <div class="panel panel-loan">
+        <header class="panel-head">
+          <span class="panel-label panel-label--dark"><svg viewBox="0 0 24 24"><use href="#i-debt"/></svg> Deuda activa</span>
+          <span class="badge badge-warn">Próximo pago: 15 dic</span>
+        </header>
+        <div class="loan-figures">
+          <div><span>Saldo restante</span><strong>$8,400.00</strong></div>
+          <div><span>Pago mensual</span><strong>$1,200.00</strong></div>
+        </div>
+        <div class="bar bar-lg"><i style="width:30%;--c:#D4AF37"></i></div>
+        <p class="budget-meta">Pagado 30% · Liquidación estimada: <b>jul 2027</b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Cómo funciona ============ -->
+<section class="section" id="como-funciona">
+  <div class="container">
+    <header class="section-head reveal">
+      <p class="kicker">Cómo funciona</p>
+      <h2>De cero a tu primer presupuesto en tres pasos</h2>
+    </header>
+
+    <ol class="steps">
+      <li class="step reveal">
+        <span class="step-num">01</span>
+        <h3>Crea tu cuenta</h3>
+        <p>Regístrate con tu correo y confirma el código de 5 dígitos que llega a tu buzón. La verificación evita cuentas ajenas y te permite recuperar el acceso.</p>
+      </li>
+      <li class="step reveal">
+        <span class="step-num">02</span>
+        <h3>Instálala</h3>
+        <p>En Chrome o Edge usa el icono de instalar de la barra de direcciones; en Android, «Agregar a la pantalla de inicio». Abre en su propia ventana, sin barra de direcciones.</p>
+      </li>
+      <li class="step reveal">
+        <span class="step-num">03</span>
+        <h3>Registra y revisa</h3>
+        <p>Anota tus primeros movimientos, define presupuestos por categoría y activa las notificaciones para recibir tu resumen semanal.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ PWA / offline ============ -->
+<section class="section section-dark" id="pwa">
+  <div class="container">
+    <div class="dark-head reveal">
+      <p class="kicker kicker--light">Aplicación web progresiva</p>
+      <h2>Se instala como una app. Se actualiza como una web.</h2>
+      <p class="section-sub section-sub--light">
+        Un manifiesto, un Service Worker y HTTPS: sin pasar por una tienda, sin descargas de
+        60 MB y siempre con la última versión publicada.
+      </p>
+    </div>
+
+    <div class="pwa-grid">
+      <div class="pwa-card reveal">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-install"/></svg>
+        <h3>Instalable</h3>
+        <p>Iconos de 192 y 512 px más una versión <em>maskable</em> que Android recorta en círculo sin cortar el dibujo.</p>
+      </div>
+      <div class="pwa-card reveal">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-grid"/></svg>
+        <h3>Modo standalone</h3>
+        <p>Al instalarla abre en su propia ventana, sin barra de direcciones, con el color de tema <code>#4E8EA2</code>.</p>
+      </div>
+      <div class="pwa-card reveal">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cloud"/></svg>
+        <h3>Shell sin conexión</h3>
+        <p>53 archivos precacheados (575 KiB) permiten abrir y navegar la app sin red, con un estado de error diseñado y botón «Reintentar».</p>
+      </div>
+      <div class="pwa-card reveal">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bell"/></svg>
+        <h3>Web Push con VAPID</h3>
+        <p>El navegador se suscribe directamente, sin Firebase: recordatorio de pago, resumen semanal y aviso de prueba.</p>
+      </div>
+      <div class="pwa-card reveal">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-camera"/></svg>
+        <h3>Hardware del dispositivo</h3>
+        <p>Cámara trasera en vivo para tickets, micrófono para dictar, notificaciones del sistema, selector nativo de fecha y hoja de compartir.</p>
+      </div>
+      <div class="pwa-card reveal">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-code"/></svg>
+        <h3>Una base de código</h3>
+        <p>La misma SPA se empaqueta como APK con Capacitor y como app de escritorio con Electron.</p>
+      </div>
+    </div>
+
+    <div class="honest reveal">
+      <span class="honest-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"/></svg></span>
+      <div>
+        <h3>Offline con un límite honesto</h3>
+        <p>
+          La app abre y navega sin conexión, y conserva tu tema y tus preferencias de recordatorios.
+          Lo que <strong>no</strong> hace es guardar tus montos, deudas o movimientos en la caché del
+          navegador: en un equipo compartido esos datos quedarían legibles después de cerrar sesión.
+          Tus cifras siempre se consultan al servidor por HTTPS, para que nunca veas un saldo viejo
+          como si fuera real.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Seguridad ============ -->
+<section class="section" id="seguridad">
+  <div class="container">
+    <header class="section-head reveal">
+      <p class="kicker">Seguridad y privacidad</p>
+      <h2>Tus números son tuyos</h2>
+      <p class="section-sub">
+        El control de una cuenta no se resuelve con una pantalla bonita: está en cómo se guardan
+        la contraseña, la sesión y los datos.
+      </p>
+    </header>
+
+    <div class="grid grid-3">
+      <article class="card card--soft reveal">
+        <span class="card-icon card-icon--gold"><svg viewBox="0 0 24 24"><use href="#i-shield"/></svg></span>
+        <h3>Verificación por correo</h3>
+        <p>Código de 5 dígitos con vigencia de 15 minutos y temporizador de reenvío, generado y enviado por el servidor.</p>
+      </article>
+      <article class="card card--soft reveal">
+        <span class="card-icon card-icon--gold"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
+        <h3>Sesión protegida</h3>
+        <p>Token de acceso en memoria (15 min) y token de refresco en cookie <code>httpOnly</code> de 7 días: un XSS no puede leerlo.</p>
+      </article>
+      <article class="card card--soft reveal">
+        <span class="card-icon card-icon--gold"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
+        <h3>Contraseñas con hash</h3>
+        <p>Se almacenan con bcrypt de costo configurable; nunca se guardan ni se registran en claro.</p>
+      </article>
+      <article class="card card--soft reveal">
+        <span class="card-icon card-icon--gold"><svg viewBox="0 0 24 24"><use href="#i-shield"/></svg></span>
+        <h3>Límite de peticiones</h3>
+        <p>Protección contra fuerza bruta y abuso: 30 intentos de autenticación por 15 min y topes diarios en las lecturas con IA.</p>
+      </article>
+      <article class="card card--soft reveal">
+        <span class="card-icon card-icon--gold"><svg viewBox="0 0 24 24"><use href="#i-globe"/></svg></span>
+        <h3>HTTPS y cabeceras</h3>
+        <p>Todo el tráfico va cifrado y la API envía cabeceras de seguridad con Helmet y validación por endpoint.</p>
+      </article>
+      <article class="card card--soft reveal">
+        <span class="card-icon card-icon--gold"><svg viewBox="0 0 24 24"><use href="#i-camera"/></svg></span>
+        <h3>La foto del ticket no se guarda</h3>
+        <p>La imagen se procesa para extraer monto, fecha y comercio, y se descarta. Solo queda el texto de la transacción.</p>
+      </article>
+    </div>
+
+    <div class="stack reveal">
+      <p class="stack-title">Construido con</p>
+      <ul class="stack-list">
+        <li>Vue 3</li>
+        <li>Vite</li>
+        <li>Tailwind CSS</li>
+        <li>Pinia</li>
+        <li>Workbox</li>
+        <li>Express 5</li>
+        <li>MongoDB Atlas</li>
+        <li>JWT</li>
+        <li>Web Push</li>
+        <li>Tesseract.js</li>
+        <li>Capacitor</li>
+        <li>Electron</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="section section-tint" id="faq">
+  <div class="container faq-wrap">
+    <header class="section-head section-head--left reveal">
+      <p class="kicker">Preguntas frecuentes</p>
+      <h2>Lo que suele preguntarse antes de empezar</h2>
+    </header>
+
+    <div class="faq reveal">
+      <details>
+        <summary>¿Tengo que descargarla de una tienda de aplicaciones?</summary>
+        <p>No. Bolsillo Seguro es una <strong>PWA</strong>: se abre desde el navegador y se instala con un clic. En Chrome o Edge busca el icono de instalar en la barra de direcciones; en Android abre el menú y elige «Agregar a la pantalla de inicio». También existe un APK generado con Capacitor para quien prefiera instalarlo como archivo.</p>
+      </details>
+
+      <details>
+        <summary>¿Funciona sin conexión a internet?</summary>
+        <p>La app <strong>abre y navega</strong> sin red gracias al Service Worker, y conserva tu tema y tus preferencias de recordatorios. Lo que no hace, por decisión de privacidad, es guardar tus montos, deudas o movimientos en la caché del dispositivo: tus cifras se consultan siempre al servidor. Si no hay red verás un estado de error con el botón «Reintentar» en lugar de una pantalla en blanco.</p>
+      </details>
+
+      <details>
+        <summary>¿En qué dispositivos funciona?</summary>
+        <p>En cualquier navegador moderno de Android, iPhone, Windows o macOS. En escritorio y Android se instala en modo <em>standalone</em>, como una ventana propia. La misma base de código también se empaqueta como aplicación de escritorio (Electron) y como APK (Capacitor).</p>
+      </details>
+
+      <details>
+        <summary>¿Dónde se guardan mis datos?</summary>
+        <p>En MongoDB Atlas, una base de datos administrada en la nube, y se consultan a través de una API REST sobre HTTPS. El navegador nunca habla directamente con la base de datos. La sesión usa un token de acceso de 15 minutos en memoria y un token de refresco en cookie <code>httpOnly</code> de 7 días.</p>
+      </details>
+
+      <details>
+        <summary>¿Qué pasa con la foto del ticket que escaneo?</summary>
+        <p>La imagen se envía al servidor para la lectura con IA, se usa para extraer monto, fecha, comercio y categoría sugerida, y <strong>se descarta</strong>: no se almacena. Si desactivas la casilla «Leer con IA», el ticket se procesa en tu propio dispositivo con OCR (Tesseract.js) y la imagen nunca sale de él.</p>
+      </details>
+
+      <details>
+        <summary>¿Puedo llevarme mis movimientos a otro lado?</summary>
+        <p>Sí. La vista de transacciones permite exportar a CSV el filtro que tengas aplicado (tipo, categoría, fechas y montos). En el APK de Android el archivo se entrega a la hoja de compartir del sistema.</p>
+      </details>
+
+      <details>
+        <summary>¿Cómo funcionan los recordatorios?</summary>
+        <p>Desde Configuración → Notificaciones activas las notificaciones push (Web Push con VAPID). Puedes elegir el día y la hora del resumen semanal de gastos, y cuántos días antes quieres el aviso de pago de una deuda (de 3 a 7 días). Tocar la notificación abre la vista correspondiente.</p>
+      </details>
+
+      <details>
+        <summary>¿Tiene modo oscuro?</summary>
+        <p>Sí, con un conmutador en la barra superior. La preferencia se guarda y se aplica antes del primer pintado, así que no verás el destello blanco al recargar.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA final ============ -->
+<section class="cta-band">
+  <div class="container cta-inner reveal">
+    <div class="cta-copy">
+      <h2>Empieza con tu primer registro rápido hoy</h2>
+      <p>Sin tarjeta, sin instaladores de 60 MB y sin capturar tus gastos a mano. Abre la app, crea tu cuenta y verifica tu correo.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-light btn-lg" href="https://http--bolsillo-seguro--z287xwkqhhn5.code.run" target="_blank" rel="noopener">
+        Abrir la app
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </a>
+      <a class="btn btn-outline-light btn-lg" href="https://github.com/iloveilomilo/gestor-finanzas" target="_blank" rel="noopener">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-code"/></svg>
+        Ver el repositorio
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="#top" aria-label="Bolsillo Seguro, inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><use href="#i-wallet"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong>Bolsillo Seguro</strong>
+          <small>Finanzas en control</small>
+        </span>
+      </a>
+      <p class="footer-desc">
+        Control de finanzas personales: transacciones, presupuestos, metas y deudas
+        en una aplicación web progresiva instalable.
+      </p>
+      <p class="footer-tag"><span class="pulse-dot" aria-hidden="true"></span> PWA publicada sobre HTTPS</p>
+    </div>
+
+    <nav class="footer-col" aria-label="Producto">
+      <h3>Producto</h3>
+      <ul>
+        <li><a href="#funciones">Funciones</a></li>
+        <li><a href="#registro">Registro rápido</a></li>
+        <li><a href="#presupuestos">Presupuestos</a></li>
+        <li><a href="#metas">Metas y deudas</a></li>
+      </ul>
+    </nav>
+
+    <nav class="footer-col" aria-label="Aplicación">
+      <h3>Aplicación</h3>
+      <ul>
+        <li><a href="#pwa">PWA y offline</a></li>
+        <li><a href="#seguridad">Seguridad</a></li>
+        <li><a href="#como-funciona">Cómo instalar</a></li>
+        <li><a href="#faq">Preguntas frecuentes</a></li>
+      </ul>
+    </nav>
+
+    <nav class="footer-col" aria-label="Enlaces externos">
+      <h3>Enlaces</h3>
+      <ul>
+        <li><a href="https://http--bolsillo-seguro--z287xwkqhhn5.code.run" target="_blank" rel="noopener">Abrir la app</a></li>
+        <li><a href="https://github.com/iloveilomilo/gestor-finanzas" target="_blank" rel="noopener">Código fuente</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© <span id="year">2026</span> Bolsillo Seguro · Hecho en Puebla, México.</p>
+    <p>Vue 3 · Express 5 · MongoDB Atlas · Workbox</p>
+  </div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>
